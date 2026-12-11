@@ -1,0 +1,20 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.sublime-*
+
+# WordPress runtime noise
+*.log
+wp-content/
+node_modules/
+vendor/
+
+# Secrets — never commit
+wp-config.php
+.env
+*.pem
+*.key
