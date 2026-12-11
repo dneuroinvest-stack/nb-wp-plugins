@@ -5,26 +5,30 @@ No page builders, no third-party libraries, no telemetry, no external calls.
 
 ## Plugins
 
-### [NB SMTP](nb-smtp/)
-Routes `wp_mail()` through your SMTP server using WordPress's bundled PHPMailer.
+### [NB SMTP](nb-smtp/) — 1.0.0
+Routes all WordPress email through your SMTP server using the PHPMailer that
+ships with WordPress core. No extra libraries.
 
-- Settings page under **Settings → NB SMTP** (host, port, SSL/TLS, credentials, From, timeout)
-- Password encrypted at rest with `AUTH_KEY`, or supplied through constants so it never touches the database
-- "Send test email" button
-- Constants override for production: `NB_SMTP_HOST`, `NB_SMTP_PORT`, `NB_SMTP_ENCRYPTION`, `NB_SMTP_USER`, `NB_SMTP_PASS`, `NB_SMTP_FROM`, `NB_SMTP_FROM_NAME`
+- **Settings → NB SMTP**: host, port, SSL/TLS, mailbox username and password, From address and name
+- **Send a test email** with the real PHPMailer error captured and shown
+- `wp-config.php` constants override and lock the fields, so the password never touches the database: `NB_SMTP_HOST`, `NB_SMTP_PORT`, `NB_SMTP_SECURE`, `NB_SMTP_USER`, `NB_SMTP_PASS`, `NB_SMTP_FROM`, `NB_SMTP_FROM_NAME`
+- Aligns `wp_mail_from` / `wp_mail_from_name` with the authenticated mailbox for deliverability
 
-### [NB Security](nb-security/)
-Lightweight hardening, all optional and reversible from **Settings → NB Security**.
+### [NB Security](nb-security/) — 1.1.0
+Lightweight hardening, every switch optional and reversible from **Settings → NB Security**.
 
-- Login attempt limiting (per IP, transient-backed)
-- XML-RPC and pingback off
-- User enumeration blocked (`?author=N` and the public `/wp/v2/users` routes)
-- Security headers: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`
-- WordPress version removed from `<head>` and feeds
+- **Login limiting** per real client IP (Cloudflare / `X-Forwarded-For` aware), configurable attempts and lockout, with a rolling log of the last 20 lockouts
+- **Hide login URL** behind a custom slug; `/wp-login.php` and `/wp-admin` return 404 to guests, `admin-ajax.php` and `admin-post.php` stay open
+- **XML-RPC off**, including pingbacks and the `X-Pingback` header
+- **File editor off** (`DISALLOW_FILE_EDIT`)
+- **WordPress version removed** from the head and feeds
+- **User enumeration blocked**: `?author=N`, `/author/username/` and the public `/wp/v2/users` routes
+- **Comments off**: closed everywhere, hidden, removed from admin, feeds and REST (stored comments are kept)
+- **Public registration off**, including WooCommerce signup
 
 ## Install
 
-Copy the plugin folder into `wp-content/plugins/` and activate it, or zip the folder and upload it from **Plugins → Add New → Upload Plugin**.
+Copy a plugin folder into `wp-content/plugins/` and activate it, or zip the folder and upload it from **Plugins → Add New → Upload Plugin**.
 
 ```bash
 cd wp-content/plugins
@@ -41,12 +45,12 @@ Each plugin lives in its own folder and can be zipped independently.
 ## Security notes
 
 - Nothing is sent anywhere: both plugins run entirely inside WordPress.
-- Prefer constants in `wp-config.php` over the database for SMTP credentials.
-- Login limiting keys on `REMOTE_ADDR`; behind a CDN or reverse proxy configure the real client IP first.
+- NB SMTP stores a password saved through the settings page in the options table, in plain form, like every other SMTP plugin. For production use the `wp-config.php` constants instead.
+- Login limiting keys on the real client IP; behind a proxy make sure the forwarding headers are set by your host.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+GPL-2.0-or-later — see [LICENSE](LICENSE).
 
 ## Author
 
